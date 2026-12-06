@@ -1,0 +1,8 @@
+# Règles d'analyse : celles recommandées par Flutter (flutter_lints).
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - linux/**

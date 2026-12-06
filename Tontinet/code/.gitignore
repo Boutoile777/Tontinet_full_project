@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+serveur/donnees/
+serveur/tontinet/pb/tontinet_pb2*.py
+.ruff_cache/
+node_modules/

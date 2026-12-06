@@ -1,0 +1,41 @@
+name: tontinet
+description: "TontiNet — application mobile : espace collecteur (hors connexion) et espace membre"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  http: ^1.6.0
+  uuid: ^4.6.0
+  sqflite: ^2.4.6
+  sqflite_common_ffi: ^2.4.7
+  path: ^1.9.1
+  sqflite_common: ^2.5.17
+  crypto: ^3.0.8
+  flutter_secure_storage: ^11.2.0
+  mqtt_client: ^10.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/ca.crt   # AC du projet : seuls ses certificats sont acceptés (RG7)
+
+# RG7 sur le téléphone : la base locale est chiffrée. package:sqlite3 embarque
+# SQLite3 Multiple Ciphers au lieu de SQLite (même API, plus `PRAGMA key`).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

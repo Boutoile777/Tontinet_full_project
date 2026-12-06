@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="13" fill="#1f2933">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3f5a78"/>
+    </marker>
+    <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8862b"/>
+    </marker>
+  </defs>
+
+  <!-- clients -->
+  <rect x="40" y="16" width="300" height="70" rx="12" fill="#ffffff" stroke="#3f5a78" stroke-width="2"/>
+  <text x="190" y="44" text-anchor="middle" font-weight="700" font-size="15">Application Flutter</text>
+  <text x="190" y="66" text-anchor="middle" fill="#5b6672">collecteur (hors connexion) · membre</text>
+  <rect x="620" y="16" width="300" height="70" rx="12" fill="#ffffff" stroke="#3f5a78" stroke-width="2"/>
+  <text x="770" y="44" text-anchor="middle" font-weight="700" font-size="15">Tableau de bord web</text>
+  <text x="770" y="66" text-anchor="middle" fill="#5b6672">organisatrice (React)</text>
+
+  <!-- Nginx -->
+  <rect x="40" y="140" width="880" height="52" rx="10" fill="#1c2733"/>
+  <text x="480" y="163" text-anchor="middle" font-weight="700" font-size="15" fill="#ffffff">Nginx · point d'entrée HTTPS :8443</text>
+  <text x="480" y="182" text-anchor="middle" fill="#c9d3de" font-size="12">répartit les requêtes, écarte une réplique en panne, sert le tableau de bord</text>
+
+  <line x1="190" y1="86" x2="190" y2="138" stroke="#3f5a78" stroke-width="2" marker-end="url(#f)"/>
+  <text x="200" y="117" font-size="12" fill="#3f5a78" font-weight="700">REST / HTTPS</text>
+  <line x1="770" y1="86" x2="770" y2="138" stroke="#3f5a78" stroke-width="2" marker-end="url(#f)"/>
+  <text x="780" y="110" font-size="12" fill="#3f5a78" font-weight="700">REST / HTTPS</text>
+  <text x="780" y="126" font-size="12" fill="#3f5a78" font-weight="700">+ MQTT sur WebSocket</text>
+
+  <!-- répliques -->
+  <g>
+    <rect x="60" y="262" width="240" height="112" rx="12" fill="#ffffff" stroke="#3f5a78" stroke-width="2"/>
+    <text x="180" y="288" text-anchor="middle" font-weight="700" font-size="15">r1 · suiveur</text>
+    <text x="180" y="312" text-anchor="middle" fill="#5b6672">API REST (FastAPI)</text>
+    <text x="180" y="332" text-anchor="middle" fill="#5b6672">G-Set + fiches (AP)</text>
+    <text x="180" y="352" text-anchor="middle" fill="#5b6672">nœud Raft (CP)</text>
+  </g>
+  <g>
+    <rect x="360" y="262" width="240" height="112" rx="12" fill="#fff8e8" stroke="#b8862b" stroke-width="2.5"/>
+    <text x="480" y="288" text-anchor="middle" font-weight="700" font-size="15">r2 · leader ★</text>
+    <text x="480" y="312" text-anchor="middle" fill="#5b6672">API REST · G-Set · Raft</text>
+    <text x="480" y="332" text-anchor="middle" fill="#5b6672">valide le journal (2 sur 3)</text>
+    <text x="480" y="352" text-anchor="middle" fill="#5b6672">conduit la saga du versement</text>
+  </g>
+  <g>
+    <rect x="660" y="262" width="240" height="112" rx="12" fill="#ffffff" stroke="#3f5a78" stroke-width="2"/>
+    <text x="780" y="288" text-anchor="middle" font-weight="700" font-size="15">r3 · suiveur</text>
+    <text x="780" y="312" text-anchor="middle" fill="#5b6672">API REST (FastAPI)</text>
+    <text x="780" y="332" text-anchor="middle" fill="#5b6672">G-Set + fiches (AP)</text>
+    <text x="780" y="352" text-anchor="middle" fill="#5b6672">nœud Raft (CP)</text>
+  </g>
+  <line x1="180" y1="192" x2="180" y2="260" stroke="#3f5a78" stroke-width="1.6" marker-end="url(#f)"/>
+  <line x1="480" y1="192" x2="480" y2="260" stroke="#3f5a78" stroke-width="1.6" marker-end="url(#f)"/>
+  <line x1="780" y1="192" x2="780" y2="260" stroke="#3f5a78" stroke-width="1.6" marker-end="url(#f)"/>
+  <text x="190" y="232" font-size="11.5" fill="#5b6672">HTTPS</text>
+  <text x="490" y="232" font-size="11.5" fill="#5b6672">HTTPS</text>
+  <text x="790" y="232" font-size="11.5" fill="#5b6672">HTTPS</text>
+
+  <line x1="302" y1="318" x2="358" y2="318" stroke="#3f5a78" stroke-width="2" marker-start="url(#f)" marker-end="url(#f)"/>
+  <line x1="602" y1="318" x2="658" y2="318" stroke="#3f5a78" stroke-width="2" marker-start="url(#f)" marker-end="url(#f)"/>
+  <text x="330" y="308" text-anchor="middle" font-size="11.5" fill="#3f5a78" font-weight="700">gRPC</text>
+  <text x="630" y="308" text-anchor="middle" font-size="11.5" fill="#3f5a78" font-weight="700">gRPC</text>
+
+  <!-- courtier et prestataire -->
+  <rect x="40" y="472" width="300" height="68" rx="12" fill="#ffffff" stroke="#3f5a78" stroke-width="2"/>
+  <text x="190" y="500" text-anchor="middle" font-weight="700" font-size="15">Mosquitto (MQTT, TLS)</text>
+  <text x="190" y="522" text-anchor="middle" fill="#5b6672">un compte par membre, ses sujets seuls</text>
+  <rect x="620" y="472" width="300" height="68" rx="12" fill="#ffffff" stroke="#b8862b" stroke-width="2"/>
+  <text x="770" y="500" text-anchor="middle" font-weight="700" font-size="15">Prestataire de paiement</text>
+  <text x="770" y="522" text-anchor="middle" fill="#5b6672">simulé : caisse, portefeuilles</text>
+
+  <line x1="180" y1="374" x2="180" y2="470" stroke="#3f5a78" stroke-width="2" marker-end="url(#f)"/>
+  <text x="190" y="440" font-size="12" fill="#3f5a78" font-weight="700">publie (QoS 1)</text>
+  <path d="M480 374 L480 440 L770 440 L770 470" fill="none" stroke="#b8862b" stroke-width="2" marker-end="url(#fo)"/>
+  <text x="545" y="432" font-size="12" fill="#b8862b" font-weight="700">HTTPS + clé d'idempotence (leader seul)</text>
+  <path d="M40 506 L16 506 L16 51 L38 51" fill="none" stroke="#3f5a78" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#f)"/>
+  <text x="11" y="300" font-size="12" fill="#3f5a78" font-weight="700" transform="rotate(-90 11 300)" text-anchor="middle">MQTT QoS 1 · notifications du membre</text>
+  <rect x="238" y="385" width="484" height="18" fill="#ffffff"/>
+  <text x="480" y="399" text-anchor="middle" font-size="12" fill="#3f5a78">gRPC en TLS mutuel entre les trois : anti-entropie (Fusionner) et Raft (votes, journal)</text>
+</svg>

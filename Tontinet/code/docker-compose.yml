@@ -1,0 +1,104 @@
+# TontiNet — service réparti : 3 répliques + répartiteur + courtier MQTT + prestataire simulé.
+#
+#   docker compose up -d --build        démarrer
+#   docker compose stop r3              panne simulée (arrêt propre) ; `kill r3` pour un arrêt brutal
+#   docker compose start r3             reprise
+#   docker compose logs -f r1 r2 r3     voir élections, réplication, saga
+#
+# Tous les échanges sont chiffrés en TLS (RG7), avec les certificats de ./tls
+# (régénérer : sh tls/generer_certificats.sh). Ports sur la machine hôte :
+#   8443 Nginx HTTPS (point d'entrée ; tableau de bord sur /tableau/)   8001/8002/8003 r1/r2/r3 en HTTPS direct (démo)
+#   8080 redirige vers 8443             8883 Mosquitto (MQTT sur TLS)   9000 prestataire (HTTPS)
+
+x-replique: &replique
+  build: ./serveur
+  restart: "no"
+  stop_grace_period: 3s
+  depends_on: [mosquitto, prestataire]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8000/sante', timeout=2, context=ssl.create_default_context(cafile='/tls/ca.crt'))"]
+    interval: 5s
+    timeout: 3s
+    retries: 3
+
+x-env: &env
+  PORT_HTTP: "8000"
+  PORT_GRPC: "50051"
+  MQTT_HOTE: mosquitto
+  MQTT_PORT: "8883"
+  MQTT_UTILISATEUR: serveur
+  MQTT_MOT_DE_PASSE: ${MQTT_MOT_DE_PASSE_SERVEUR:-labo-mqtt-serveur}
+  MQTT_MOT_DE_PASSE_ORGANISATRICE: ${MQTT_MOT_DE_PASSE_ORGANISATRICE:-labo-mqtt-organisatrice}
+  PRESTATAIRE_URL: https://prestataire:9000
+  TLS_CA: /tls/ca.crt
+  TLS_CERT: /tls/serveur.crt
+  TLS_CLE: /tls/serveur.key
+  # TP7 : secret commun pour signer les jetons, clé de l'organisatrice.
+  # Valeurs du laboratoire : en production, les fournir par l'environnement.
+  SECRET_JETONS: ${SECRET_JETONS:-labo-secret-jetons-a-changer}
+  CLE_ORGANISATRICE: ${CLE_ORGANISATRICE:-organisatrice-labo}
+  # Tableau de bord web (https://localhost:8443/tableau/) : une seule organisatrice.
+  MOT_DE_PASSE_ORGANISATRICE: ${MOT_DE_PASSE_ORGANISATRICE:-Organisatrice-2026}
+  ELECTION_MIN: "1.0"
+  ELECTION_MAX: "2.0"
+  BATTEMENT: "0.25"
+  ANTI_ENTROPIE: "1.0"
+
+services:
+
+# Réplique des serveurs. 
+  r1:
+    <<: *replique
+    environment: { <<: *env, REPLIQUE: r1, PAIRS: "r2=r2:50051,r3=r3:50051", DONNEES: /donnees/r1.db }
+    volumes: [donnees_r1:/donnees, ./tls:/tls:ro]
+    ports: ["8001:8000"]
+
+  r2:
+    <<: *replique
+    environment: { <<: *env, REPLIQUE: r2, PAIRS: "r1=r1:50051,r3=r3:50051", DONNEES: /donnees/r2.db }
+    volumes: [donnees_r2:/donnees, ./tls:/tls:ro]
+    ports: ["8002:8000"]
+
+  r3:
+    <<: *replique
+    environment: { <<: *env, REPLIQUE: r3, PAIRS: "r1=r1:50051,r2=r2:50051", DONNEES: /donnees/r3.db }
+    volumes: [donnees_r3:/donnees, ./tls:/tls:ro]
+    ports: ["8003:8000"]
+
+#Load balancer
+
+  nginx:
+    # Nginx + le tableau de bord de l'organisatrice (React, construit dans l'image).
+    build: ./tableau_de_bord
+    volumes: ["./nginx/nginx.conf:/etc/nginx/nginx.conf:ro", "./tls:/tls:ro"]
+    ports: ["8443:8443", "8080:8080"]
+    depends_on: [r1, r2, r3, mosquitto]
+
+# Pour le MQTT
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    # Comptes MQTT (plus d'accès anonyme, RG7) : créés au premier démarrage par demarrer.sh.
+    entrypoint: ["/bin/sh", "/mosquitto/config/demarrer.sh"]
+    environment:
+      MQTT_MOT_DE_PASSE_SERVEUR: ${MQTT_MOT_DE_PASSE_SERVEUR:-labo-mqtt-serveur}
+    volumes: ["./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro",
+              "./mosquitto/demarrer.sh:/mosquitto/config/demarrer.sh:ro",
+              "mqtt:/mosquitto/data", "./tls:/tls:ro"]
+    ports: ["8883:8883"]
+
+# Simuler le prestataire de paiement
+
+  prestataire:
+    build: ./prestataire
+    environment:
+      PRESTATAIRE_ETAT: /donnees/prestataire.json   # état durable : clés d'idempotence comprises
+    volumes: [donnees_prestataire:/donnees, ./tls:/tls:ro]
+    ports: ["9000:9000"]
+
+volumes:
+  donnees_r1:
+  donnees_r2:
+  donnees_r3:
+  donnees_prestataire:
+  mqtt:

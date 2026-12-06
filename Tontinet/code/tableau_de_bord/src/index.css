@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Mêmes couleurs que l'application mobile (lib/theme.dart). */
+:root {
+  --fond: #f4f5f6;
+  --carte: #ffffff;
+  --bordure: #e5e7eb;
+  --encre: #1f2933;
+  --attenue: #6b7280;
+  --primaire: #4a6582;
+  --primaire-doux: #4a65821a;
+  --succes: #4e8a68;
+  --attente: #bf8a45;
+  --alerte: #be5f58;
+  --grille: #eceef1;
+  --nuit: #1c2733;
+  --nuit-2: #263444;
+  --or: #d9a441;
+}
+.dark {
+  --fond: #15171a;
+  --carte: #1e2125;
+  --bordure: #2a2d32;
+  --encre: #f3f4f6;
+  --attenue: #9ca3af;
+  --primaire: #8ab0dc;
+  --primaire-doux: #8ab0dc24;
+  --succes: #6fcb95;
+  --attente: #e8b160;
+  --alerte: #ec8278;
+  --grille: #2a2d32;
+  --nuit: #101317;
+  --nuit-2: #1a1f25;
+  --or: #e8b160;
+}
+
+@theme inline {
+  --color-fond: var(--fond);
+  --color-carte: var(--carte);
+  --color-bordure: var(--bordure);
+  --color-encre: var(--encre);
+  --color-attenue: var(--attenue);
+  --color-primaire: var(--primaire);
+  --color-primaire-doux: var(--primaire-doux);
+  --color-succes: var(--succes);
+  --color-attente: var(--attente);
+  --color-alerte: var(--alerte);
+  --color-nuit: var(--nuit);
+  --color-nuit-2: var(--nuit-2);
+  --color-or: var(--or);
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+html { background: var(--fond); color: var(--encre); color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { font-feature-settings: "tnum" 1; }
+
+@keyframes arrivee { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.arrivee { animation: arrivee .35s ease-out; }
+@keyframes pouls { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.pouls { animation: pouls 1.6s ease-in-out infinite; }
+
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.flotte { animation: flotte 5s ease-in-out infinite; }
+.flotte-lente { animation: flotte 7s ease-in-out infinite; }
+@keyframes glisse { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.glisse { animation: glisse .25s ease-out; }
+/* Barre de défilement discrète */
+.defile { scrollbar-width: thin; scrollbar-color: var(--bordure) transparent; }

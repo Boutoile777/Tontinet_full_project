@@ -1,0 +1,141 @@
+// Contrat gRPC entre les trois répliques TontiNet (réseau interne uniquement).
+//
+// Deux services :
+//   - Replication : anti-entropie des CRDT (G-Set des cotisations, registres
+//     multi-valeurs à versions vectorielles des fiches de membres). Fusion
+//     commutative, associative, idempotente (module 4, leçon 4.2.2).
+//   - Raft : élection du leader et réplication du journal des opérations
+//     critiques (création, lancement, versements) (module 3, leçon 3.3.2).
+//
+// Règle d'évolution : ne jamais réutiliser un numéro de champ supprimé
+// (le marquer `reserved`).
+
+syntax = "proto3";
+
+package tontinet;
+
+// ---------------------------------------------------------------- CRDT
+
+message Cotisation {
+  string id = 1;          // UUID créé sur le téléphone (RG3)
+  string tontine = 2;
+  int32 tour = 3;
+  string membre = 4;
+  int64 montant = 5;      // francs CFA
+  string collecteur = 6;  // collecteur qui a encaissé les espèces
+  reserved 7;             // ancien champ « mode » (paiement mobile, retiré pour l'instant)
+  reserved "mode";
+  string cree_le = 8;     // heure du téléphone : informative, jamais utilisée pour ordonner
+}
+
+// Une VERSION de la fiche d'un membre (registre multi-valeurs).
+message Adhesion {
+  string tontine = 1;
+  string membre = 2;      // identifiant du membre (son numéro par défaut)
+  string nom = 3;
+  string telephone = 4;
+  string collecteur = 5;  // collecteur qui suit ce membre
+  string auteur = 6;      // qui a écrit cette version
+  // Version vectorielle de cette donnée : écrivain -> nombre d'écritures connues
+  // (module 3, leçon 3.1.3). Absente chez un ancien pair = vecteur vide.
+  map<string, int64> version = 7;
+  string prenom = 8;
+  int32 age = 9;          // 0 : non renseigné
+  string npi = 10;        // Numéro Personnel d'Identification (donnée sensible)
+  string quartier = 11;
+  string profession = 12;
+}
+
+// Règlement de la tontine lu et signé par un membre à l'inscription (G-Set).
+message Engagement {
+  string id = 1;
+  string tontine = 2;
+  string membre = 3;
+  string reglement_version = 4;
+  string reglement_empreinte = 5;  // SHA-256 du texte lu
+  string signature_png = 6;        // image PNG en base64
+  string collecteur = 7;
+  string signe_le = 8;
+}
+
+// Problème signalé par un collecteur à l'organisatrice (G-Set, comme les cotisations).
+message Signalement {
+  string id = 1;          // UUID créé sur le téléphone
+  string tontine = 2;
+  string collecteur = 3;
+  string message = 4;
+  string membre = 5;      // membre concerné (facultatif)
+  string cree_le = 6;
+}
+
+// État complet des CRDT d'une réplique (CRDT « à base d'états »).
+message EtatCrdt {
+  string replique = 1;
+  repeated Cotisation cotisations = 2;
+  repeated Adhesion adhesions = 3;
+  reserved 4;             // anciennes confirmations de paiement mobile
+  reserved "confirmations";
+  repeated Signalement signalements = 5;
+  repeated Engagement engagements = 6;
+}
+
+service Replication {
+  // L'appelant envoie son état ; l'appelé le fusionne et renvoie le sien.
+  // Après l'appel, les deux répliques ont la même union (échange « push-pull »).
+  rpc Fusionner(EtatCrdt) returns (EtatCrdt);
+}
+
+// ---------------------------------------------------------------- Raft
+
+message Entree {
+  int64 terme = 1;
+  string commande = 2;    // commande de la machine à états, en JSON
+}
+
+message DemandeVote {
+  int64 terme = 1;
+  string candidat = 2;
+  int64 dernier_index = 3;
+  int64 dernier_terme = 4;
+  // Pré-vote (Raft §9.6) : « voteriez-vous pour moi au terme `terme` ? ».
+  // Ne modifie ni le terme ni le vote de celui qui répond.
+  bool pre_vote = 5;
+}
+
+message Vote {
+  int64 terme = 1;
+  bool accorde = 2;
+}
+
+message AjoutEntrees {
+  int64 terme = 1;
+  string leader = 2;
+  int64 index_prec = 3;
+  int64 terme_prec = 4;
+  repeated Entree entrees = 5;  // vide = battement de cœur
+  int64 commit_leader = 6;
+}
+
+message ReponseAjout {
+  int64 terme = 1;
+  bool succes = 2;
+  int64 index_conflit = 3;      // indice à partir duquel le leader doit renvoyer
+}
+
+// Commande transmise au leader par une autre réplique.
+message Commande {
+  string json = 1;
+}
+
+message Resultat {
+  bool ok = 1;
+  string json = 2;   // résultat (si ok)
+  int32 code = 3;    // code HTTP équivalent en cas d'échec (409, 422, 503…)
+  string erreur = 4;
+}
+
+service Raft {
+  rpc DemanderVote(DemandeVote) returns (Vote);
+  rpc AjouterEntrees(AjoutEntrees) returns (ReponseAjout);
+  rpc Soumettre(Commande) returns (Resultat);
+}

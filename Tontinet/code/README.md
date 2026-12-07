@@ -55,21 +55,154 @@ Le principe qui guide l'architecture :
 
 ## Prérequis
 
-| Pour… | Il faut |
-|---|---|
-| lancer le service et les démonstrations | **Docker** avec `docker compose`, et `python3` (3.11 ou plus) |
-| les tests du serveur, les notifications dans la démo J4 | un environnement Python : voir « Tests » plus bas |
-| l'application | **Flutter 3.50** ; sous Linux : `sudo apt install libsecret-1-dev` |
-| modifier le tableau de bord | Node.js 22 (pas nécessaire pour l'utiliser : il est construit dans l'image Nginx) |
+Le projet a été développé et testé sous **Ubuntu** (22.04 et plus récent). Les commandes
+d'installation ci-dessous sont pour Ubuntu/Debian ; pour Windows et macOS, voir la fin de
+cette section.
+
+| Pour… | Il faut | Obligatoire ? |
+|---|---|---|
+| le service réparti (3 répliques, Nginx, Mosquitto, prestataire) **et** le tableau de bord web | **Docker** avec le greffon `docker compose` | oui |
+| les données de départ et les démonstrations (`scripts/`) | **Python 3.11 ou plus** avec `venv` | oui |
+| l'application (collecteur / membre), version bureau Linux | **Flutter 3.50** + outils de compilation Linux | oui, pour l'application |
+| l'application sur Android (APK, émulateur, téléphone) | **JDK 17** + **SDK Android** | non |
+| modifier le tableau de bord web | **Node.js 22** | non : il est construit dans l'image Docker de Nginx |
+
+Rien d'autre n'est à installer : FastAPI, gRPC, Mosquitto, Nginx et le prestataire tournent
+dans les conteneurs, et les certificats TLS sont fournis dans `tls/`.
+
+## Installer les dépendances (Ubuntu / Debian)
+
+À faire **une seule fois** par machine. Chaque étape se termine par une commande de
+vérification.
+
+### 1. Outils de base
+
+```bash
+sudo apt update
+sudo apt install -y git curl unzip xz-utils zip ca-certificates
+```
+
+### 2. Docker et Docker Compose
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh      # script officiel de Docker (moteur + docker compose)
+sudo usermod -aG docker $USER                     # utiliser docker sans sudo
+```
+
+**Fermer la session puis se reconnecter** (ou redémarrer) pour que le groupe `docker` soit
+pris en compte, puis vérifier :
+
+```bash
+docker run --rm hello-world      # « Hello from Docker! »
+docker compose version           # Docker Compose version v2 ou plus
+```
+
+### 3. Python 3.11 ou plus
+
+```bash
+sudo apt install -y python3 python3-venv python3-pip
+python3 --version                # 3.11 ou plus
+```
+
+Sur une version d'Ubuntu plus ancienne dont le `python3` est en 3.10 ou moins, installer
+`python3.11` et `python3.11-venv` (dépôt `ppa:deadsnakes/ppa`) et utiliser `python3.11` à la
+place de `python3` dans les commandes de ce README.
+
+### 4. Flutter 3.50 (application bureau Linux)
+
+Bibliothèques nécessaires pour compiler l'application Linux (GTK, stockage sécurisé
+`libsecret`, SQLite) :
+
+```bash
+sudo apt install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+                    libstdc++-12-dev libsecret-1-dev libsqlite3-dev
+```
+
+Flutter lui-même, installé dans `~/development/flutter` :
+
+```bash
+mkdir -p ~/development
+git clone --branch 3.50.2 --depth 1 https://github.com/flutter/flutter.git ~/development/flutter
+echo 'export PATH="$HOME/development/flutter/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+flutter --version                # Flutter 3.50.2
+flutter doctor                   # « Linux toolchain » doit être coché
+```
+
+`flutter doctor` peut signaler que l'Android toolchain manque : ce n'est pas bloquant pour la
+version bureau. Si un terminal répond « La commande flutter n'a pas été trouvée », c'est que
+la ligne `export PATH=…` n'est pas dans `~/.bashrc` ; ne pas installer le paquet `snap`
+proposé, qui ferait une seconde installation de Flutter.
+
+### 5. (Facultatif) Android : APK, émulateur, téléphone
+
+Nécessaire seulement pour construire l'APK ou lancer l'application sur un émulateur.
+
+```bash
+sudo apt install -y openjdk-17-jdk
+```
+
+Télécharger les **« Command line tools only »** pour Linux sur
+<https://developer.android.com/studio#command-line-tools-only>, puis :
+
+```bash
+mkdir -p ~/Android/Sdk/cmdline-tools
+unzip ~/Téléchargements/commandlinetools-linux-*_latest.zip -d ~/Android/Sdk/cmdline-tools
+mv ~/Android/Sdk/cmdline-tools/cmdline-tools ~/Android/Sdk/cmdline-tools/latest
+
+cat >> ~/.bashrc <<'FIN'
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+FIN
+source ~/.bashrc
+
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+flutter doctor --android-licenses          # accepter toutes les licences (y)
+flutter doctor                             # « Android toolchain » doit être coché
+```
+
+(Le dossier de téléchargement s'appelle `~/Downloads` sur un système en anglais.)
+
+Pour un **émulateur** (il demande la virtualisation KVM et au moins 8 Go de RAM) :
+
+```bash
+sudo apt install -y qemu-kvm && sudo usermod -aG kvm $USER     # puis se reconnecter
+sdkmanager "emulator" "system-images;android-36;google_apis;x86_64"
+avdmanager create avd -n tontinet -k "system-images;android-36;google_apis;x86_64" -d pixel_6
+flutter emulators --launch tontinet
+```
+
+Il est souvent plus simple d'utiliser un vrai téléphone : voir
+« Installer l'application sur un vrai téléphone Android » plus bas.
+
+### 6. (Facultatif) Node.js 22, pour modifier le tableau de bord
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+node --version                   # v22 ou plus
+```
+
+### Sous Windows ou macOS
+
+- **Docker** : installer Docker Desktop (il fournit `docker compose`).
+- **Python** : 3.11 ou plus depuis <https://www.python.org/downloads/> ; sous Windows,
+  remplacer `.venv/bin/python` par `.venv\Scripts\python` dans les commandes.
+- **Flutter** : suivre <https://docs.flutter.dev/get-started/install> en choisissant la
+  version 3.50. L'application n'a pas de version bureau Windows ou macOS : la lancer sur un
+  émulateur ou un téléphone Android (`flutter run`).
+- Le service et le tableau de bord fonctionnent de la même façon (Docker).
 
 ## Démarrer
 
-Toutes les commandes se lancent depuis ce dossier (`code/`).
+Une fois les dépendances installées. Toutes les commandes se lancent depuis ce dossier
+(`code/`) : copier tout le dossier `code/` sur la machine (ou cloner le dépôt), puis
+`cd code`.
 
 **1. Le service réparti** (3 répliques, Nginx et tableau de bord, Mosquitto, prestataire) :
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build                               # la 1re fois : quelques minutes (téléchargement des images)
 docker compose ps                                          # r1, r2, r3 « healthy »
 curl -s --cacert tls/ca.crt https://localhost:8443/etat    # rôle Raft, terme, leader
 ```
@@ -93,8 +226,14 @@ l'autorité de certification du projet (`tls/ca.crt`), on peut l'accepter.
 ```bash
 cd app_flutter
 flutter pub get
-flutter run -d linux                # ou `flutter run` sur un émulateur Android
+flutter run -d linux                # la 1re compilation prend une à deux minutes
 ```
+
+`flutter run -d linux` n'utilise pas d'émulateur : l'application s'ouvre comme un
+programme Linux normal, dans une fenêtre qu'on peut rétrécir au format d'un téléphone.
+Sur un émulateur Android déjà lancé, utiliser `flutter run` ; il joint la machine par
+`10.0.2.2`, adresse déjà présente dans le certificat. Sur un vrai téléphone, voir plus bas.
+Si l'application affiche « Hors ligne », vérifier que le service tourne (`docker compose ps`).
 
 **Arrêter, reprendre, remettre à zéro :**
 
@@ -240,13 +379,70 @@ Variables lues par les répliques (valeurs du laboratoire dans `docker-compose.y
 | `MQTT_MOT_DE_PASSE_SERVEUR`, `MQTT_MOT_DE_PASSE_ORGANISATRICE` | comptes MQTT des répliques et du tableau de bord |
 | `ELECTION_MIN`, `ELECTION_MAX`, `BATTEMENT`, `ANTI_ENTROPIE` | délais de Raft et de l'anti-entropie, en secondes |
 
-## Lancer sur une autre machine
+## Installer l'application sur un vrai téléphone Android
 
-Copier tout le dossier `code/` : Docker et `python3` suffisent pour le service et la
-démonstration J2 (les images sont construites sur place, les certificats sont fournis).
-Sur un émulateur Android, l'application joint la machine par `10.0.2.2`, déjà dans le
-certificat ; pour un vrai téléphone, ajouter l'adresse IP du PC dans
-`tls/generer_certificats.sh` et régénérer.
+Le téléphone et le PC qui fait tourner le service doivent être sur le **même réseau Wi-Fi**.
+L'application joint alors le PC par son adresse IP locale, pour l'API (port 8443) comme pour
+les notifications MQTT (port 8883). Toutes les commandes se lancent depuis `code/`.
+
+**1. Trouver l'adresse IP du PC** sur le réseau local :
+
+```bash
+hostname -I            # la première adresse, par exemple 192.168.100.25
+```
+
+**2. Ajouter cette adresse au certificat.** L'application refuse un serveur dont le
+certificat ne porte pas l'adresse qu'elle joint (RG7). Dans `tls/generer_certificats.sh`,
+ajouter `IP:<adresse>` à la liste `NOMS` (`IP:192.168.100.25` y est déjà), puis :
+
+```bash
+sh tls/generer_certificats.sh       # nouvelle AC, copiée aussi dans app_flutter/assets/
+docker compose restart              # les services relisent les certificats
+curl -s --cacert tls/ca.crt https://192.168.100.25:8443/etat     # doit répondre
+```
+
+**3. Construire l'APK** (il faut le JDK 17 et le SDK Android : étape 5 de l'installation) avec cette adresse (elle est fixée à la construction, le
+collecteur ne peut pas la changer) :
+
+```bash
+cd app_flutter
+flutter build apk --release --dart-define=TONTINET_SERVEUR=https://192.168.100.25:8443
+cd ..
+# → app_flutter/build/app/outputs/flutter-apk/app-release.apk (≈ 60 Mo)
+```
+
+**4. Mettre l'APK à disposition sur le Wi-Fi**, depuis un dossier qui ne contient que lui
+(pour ne rien exposer d'autre du projet) :
+
+```bash
+mkdir -p /tmp/partage_apk
+cp app_flutter/build/app/outputs/flutter-apk/app-release.apk /tmp/partage_apk/tontinet.apk
+python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/partage_apk
+```
+
+**5. Sur le téléphone** : ouvrir dans le navigateur `http://192.168.100.25:8000/tontinet.apk`,
+ouvrir le fichier téléchargé, autoriser l'installation depuis le navigateur (« sources
+inconnues »), puis « Installer » ; si Play Protect avertit (application hors Play Store),
+« Installer quand même ».
+
+**6. Arrêter le partage** une fois l'installation faite (`Ctrl+C` dans le terminal du
+serveur HTTP).
+
+On se connecte ensuite avec les comptes de démonstration ci-dessus, en collecteur ou en membre.
+
+À savoir :
+
+- **Pare-feu** : si le téléphone n'ouvre pas la page ou que l'application reste « Hors
+  ligne », vérifier `sudo ufw status` ; il faut les ports 8443 et 8883 (et 8000 le temps du
+  téléchargement).
+- **L'adresse IP change** avec le réseau (autre Wi-Fi, salle de soutenance) : reprendre
+  les étapes 1 à 5.
+- **Régénérer le certificat crée une nouvelle AC** : un APK construit avant ne joint plus
+  le serveur (il faut le réinstaller), l'application bureau doit être reconstruite
+  (`flutter run -d linux`), et le navigateur redemande d'accepter le certificat du tableau
+  de bord.
+- Autre méthode, par câble : activer le débogage USB sur le téléphone, le brancher, puis
+  `adb install -r app_flutter/build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Limites connues
 

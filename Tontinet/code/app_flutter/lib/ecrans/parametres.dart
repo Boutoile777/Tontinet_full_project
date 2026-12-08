@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../collecte.dart';
 import '../modeles.dart';
 import '../theme.dart';
+import 'communs.dart';
 import 'connexion.dart';
 
 class EcranParametres extends StatelessWidget {
@@ -36,7 +37,7 @@ class EcranParametres extends StatelessWidget {
               // ------------------------------------------------ en-tête
               Column(
                 children: [
-                  Avatar(c.nomCollecteur, rayon: 40),
+                  Avatar(c.nomCollecteur, rayon: 40, plein: true),
                   const SizedBox(height: 12),
                   Text(
                     c.nomCollecteur,
@@ -136,7 +137,11 @@ class EcranParametres extends StatelessWidget {
                 ListTile(
                   key: const Key('se-deconnecter'),
                   minTileHeight: 60,
-                  leading: Icon(Icons.logout_rounded, color: context.alerte),
+                  leading: Pastille(
+                    Icons.logout_rounded,
+                    context.alerte,
+                    taille: 36,
+                  ),
                   title: Text(
                     'Se déconnecter',
                     style: TextStyle(
@@ -216,8 +221,8 @@ class _Groupe extends StatelessWidget {
     child: Text(
       texte.toUpperCase(),
       style: TextStyle(
-        fontSize: 13,
-        letterSpacing: 0.8,
+        fontSize: 12,
+        letterSpacing: 1.1,
         fontWeight: FontWeight.w700,
         color: context.attenue,
       ),
@@ -236,7 +241,7 @@ class _Carte extends StatelessWidget {
     child: Column(
       children: [
         for (var i = 0; i < lignes.length; i++) ...[
-          if (i > 0) Divider(height: 1, indent: 56, color: context.bordure),
+          if (i > 0) Divider(height: 1, indent: 68, color: context.bordure),
           lignes[i],
         ],
       ],
@@ -273,7 +278,7 @@ class _Ligne extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     key: cle == null ? null : Key(cle!),
     minTileHeight: 60,
-    leading: Icon(icone, color: couleurIcone ?? context.attenue),
+    leading: Pastille(icone, couleurIcone ?? context.primaire, taille: 36),
     title: Text(titre, style: const TextStyle(fontWeight: FontWeight.w600)),
     subtitle: sousTitre == null ? null : Text(sousTitre!),
     onTap: onTap,

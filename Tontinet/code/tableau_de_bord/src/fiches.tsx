@@ -69,14 +69,14 @@ export function FicheMembre({ v, membre, d, fermer, trancher }: {
 
   return (
     <Tiroir ouvert fermer={fermer} largeur={500}>
-      <header className="relative overflow-hidden bg-gradient-to-br from-nuit to-primaire dark:to-[#2d4a6a] px-6 pt-8 pb-16 text-white">
+      <header className="relative overflow-hidden bg-gradient-to-br from-nuit to-primaire dark:to-[#0e5a43] px-6 pt-8 pb-16 text-white">
         <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-white/8" />
         <p className="text-xs tracking-wider text-white/60 uppercase">Fiche membre · {t.nom}</p>
       </header>
       <div className="-mt-12 space-y-4 px-5 pb-8">
         <div className="relative rounded-2xl border border-bordure bg-carte p-5 shadow-sm">
           <div className="flex items-center gap-4">
-            <span className="rounded-full ring-4 ring-carte"><Avatar nom={nomMembre(m)} taille={64} /></span>
+            <span className="rounded-full ring-4 ring-carte"><Avatar nom={nomMembre(m)} taille={64} accent /></span>
             <div className="min-w-0">
               <h2 className="truncate text-xl font-bold">{nomMembre(m)}</h2>
               <p className="text-sm text-attenue">Identifiant : {m.membre}</p>
@@ -200,10 +200,10 @@ export function PageCollecteur({ d, id, recharger, ouvrirMembre }: {
   return (
     <div className="space-y-6">
       <a href="#/collecteurs" className="inline-flex items-center gap-1.5 text-sm text-attenue hover:text-encre"><ArrowLeft size={15} /> Tous les collecteurs</a>
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#2d4a6a] p-6 text-white">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#0e5a43] p-6 text-white">
         <div className="pointer-events-none absolute -top-16 -right-8 size-60 rounded-full bg-white/6" />
         <div className="relative flex flex-wrap items-center gap-5">
-          <span className="rounded-full ring-4 ring-white/15"><Avatar nom={c.nom} taille={72} /></span>
+          <span className="rounded-full ring-4 ring-white/15"><Avatar nom={c.nom} taille={72} accent /></span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-2xl font-bold">{c.nom}</h2>

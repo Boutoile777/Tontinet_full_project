@@ -154,7 +154,10 @@ class _Ligne extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: context.carte,
-        borderRadius: BorderRadius.circular(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.bordure),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -228,7 +231,10 @@ class _LigneFiche extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: context.carte,
-        borderRadius: BorderRadius.circular(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.bordure),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(

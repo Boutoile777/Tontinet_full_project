@@ -55,7 +55,7 @@ export function Bouton({ variante = 'plein', carre, className, ...p }: React.But
         'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition',
         carre ? 'w-10' : 'px-4',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire disabled:cursor-not-allowed disabled:opacity-50',
-        variante === 'plein' && 'bg-primaire text-white hover:brightness-110 dark:text-[#0e1a28]',
+        variante === 'plein' && 'bg-primaire text-white hover:brightness-110 dark:text-[#06231a]',
         variante === 'contour' && 'border border-bordure bg-carte hover:bg-primaire/8',
         variante === 'discret' && 'text-attenue hover:bg-primaire/8 hover:text-encre',
         variante === 'danger' && 'bg-alerte text-white hover:brightness-110',
@@ -110,12 +110,13 @@ export function Modale({ titre, ouverte, fermer, children, large }: {
   )
 }
 
-export function Avatar({ nom, taille = 36 }: { nom: string; taille?: number }) {
+/** Initiales dans un rond ; [accent] : orange plein (maquette), pour les bannières vertes. */
+export function Avatar({ nom, taille = 36, accent }: { nom: string; taille?: number; accent?: boolean }) {
   const mots = nom.trim().split(/\s+/).filter(Boolean)
   const init = (mots.length > 1 ? mots[0][0] + mots[1][0] : (mots[0] ?? '?').slice(0, 2)).toUpperCase()
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-full bg-primaire/12 font-semibold text-primaire"
+      className={cx('grid shrink-0 place-items-center rounded-full font-semibold', accent ? 'bg-or text-white' : 'bg-primaire/12 text-primaire')}
       style={{ width: taille, height: taille, fontSize: taille * 0.36 }}
     >
       {init}

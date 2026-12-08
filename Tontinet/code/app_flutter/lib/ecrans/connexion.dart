@@ -44,6 +44,39 @@ class Marque extends StatelessWidget {
   }
 }
 
+/// Logo (maquette) : carré vert marqué « T », suivi du nom de l'application.
+class Logo extends StatelessWidget {
+  const Logo({super.key, this.taille = 40});
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: taille,
+        height: taille,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Couleurs.primaire,
+          borderRadius: BorderRadius.circular(taille * 0.28),
+        ),
+        child: Text(
+          'T',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: taille * 0.55,
+            height: 1,
+          ),
+        ),
+      ),
+      SizedBox(width: taille * 0.25),
+      Marque(taille: taille * 0.6),
+    ],
+  );
+}
+
 /// Mise en page commune des écrans de connexion.
 class PageFormulaire extends StatelessWidget {
   const PageFormulaire({super.key, required this.enfants, this.retour = false});
@@ -184,19 +217,18 @@ class _EcranConnexionState extends State<EcranConnexion> {
     final texte = Theme.of(context).textTheme;
     return PageFormulaire(
       enfants: [
-        const Center(child: Marque(taille: 44)),
-        const SizedBox(height: 6),
-        Text(
-          'Espace collecteur',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: context.attenue),
-        ),
+        const Align(alignment: Alignment.centerLeft, child: Logo()),
         const SizedBox(height: 36),
         Text(
           'Connexion',
-          style: texte.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: texte.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 4),
+        Text(
+          'Espace collecteur',
+          style: TextStyle(color: context.attenue),
+        ),
+        const SizedBox(height: 24),
         TextField(
           key: const Key('email'),
           controller: email,
@@ -427,8 +459,8 @@ class _EcranNouveauMotDePasseState extends State<EcranNouveauMotDePasse> {
       retour: !widget.obligatoire,
       enfants: [
         if (widget.obligatoire) ...[
-          const Center(child: Marque(taille: 32)),
-          const SizedBox(height: 28),
+          const Align(alignment: Alignment.centerLeft, child: Logo()),
+          const SizedBox(height: 32),
         ],
         Text(
           widget.obligatoire

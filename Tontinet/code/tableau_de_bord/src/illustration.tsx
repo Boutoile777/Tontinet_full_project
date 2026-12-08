@@ -113,18 +113,18 @@ export function IllustrationTontine() {
       </svg>
 
       {/* cartes « notification » */}
-      <div className="flotte absolute top-[6%] -left-[4%] flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#1f2933] shadow-2xl">
-        <span className="grid size-9 place-items-center rounded-full bg-[#4e8a68]/15 text-[#4e8a68]"><CheckCircle2 size={20} /></span>
+      <div className="flotte absolute top-[6%] -left-[4%] flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#13201a] shadow-2xl">
+        <span className="grid size-9 place-items-center rounded-full bg-[#1f9d55]/15 text-[#1f9d55]"><CheckCircle2 size={20} /></span>
         <div className="text-sm leading-tight">
           <p className="font-semibold">Cotisation enregistrée</p>
-          <p className="text-[#6b7280]">Fatou · 2 000 F · tour 3</p>
+          <p className="text-[#5e6b65]">Fatou · 2 000 F · tour 3</p>
         </div>
       </div>
-      <div className="flotte-lente absolute -right-[2%] bottom-[8%] flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#1f2933] shadow-2xl">
+      <div className="flotte-lente absolute -right-[2%] bottom-[8%] flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#13201a] shadow-2xl">
         <span className="grid size-9 place-items-center rounded-full bg-[#d9a441]/20 text-[#b07d1c]"><Banknote size={20} /></span>
         <div className="text-sm leading-tight">
           <p className="font-semibold">Cagnotte versée</p>
-          <p className="text-[#6b7280]">20 000 F à Awa · tour 2</p>
+          <p className="text-[#5e6b65]">20 000 F à Awa · tour 2</p>
         </div>
       </div>
     </div>

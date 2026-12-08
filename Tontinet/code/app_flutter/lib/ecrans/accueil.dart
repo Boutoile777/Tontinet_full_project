@@ -121,131 +121,136 @@ class _CarteTour extends StatelessWidget {
     final texte = Theme.of(context).textTheme;
     final beneficiaire = c.beneficiaire;
     final part = c.attendu == 0 ? 0.0 : c.collecte / c.attendu;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton.filledTonal(
-                  tooltip: 'Tour précédent',
-                  onPressed: c.tour > 1
-                      ? () => c.changerTour(c.tour - 1)
-                      : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        c.nomTontine,
-                        style: texte.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        textAlign: TextAlign.center,
+    final doux = CarteVerte.doux;
+    Widget fleche(IconData icone, String aide, VoidCallback? action) =>
+        IconButton(
+          tooltip: aide,
+          onPressed: action,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.14),
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: Colors.white.withValues(alpha: 0.05),
+            disabledForegroundColor: Colors.white.withValues(alpha: 0.3),
+          ),
+          icon: Icon(icone),
+        );
+    return CarteVerte(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              fleche(
+                Icons.chevron_left_rounded,
+                'Tour précédent',
+                c.tour > 1 ? () => c.changerTour(c.tour - 1) : null,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      c.nomTontine,
+                      style: texte.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
-                      Text(
-                        'Tour ${c.tour}${c.tourVerse ? ' · versé' : ''}',
-                        style: texte.bodyMedium?.copyWith(
-                          color: context.attenue,
-                        ),
-                      ),
-                    ],
-                  ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      'Tour ${c.tour}${c.tourVerse ? ' · versé' : ''}',
+                      style: texte.bodyMedium?.copyWith(color: doux),
+                    ),
+                  ],
                 ),
-                IconButton.filledTonal(
-                  tooltip: 'Tour suivant',
-                  onPressed: c.tour < c.nbTours
-                      ? () => c.changerTour(c.tour + 1)
-                      : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
-                ),
-              ],
+              ),
+              fleche(
+                Icons.chevron_right_rounded,
+                'Tour suivant',
+                c.tour < c.nbTours ? () => c.changerTour(c.tour + 1) : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            francs(c.collecte),
+            style: texte.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
             ),
-            const SizedBox(height: 14),
+          ),
+          Text(
+            'encaissés sur ${francs(c.attendu)}',
+            style: texte.bodyMedium?.copyWith(color: doux),
+          ),
+          const SizedBox(height: 12),
+          BarreProgression(
+            part: part,
+            couleur: Couleurs.accent,
+            fond: Colors.white.withValues(alpha: 0.18),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                '${c.payes.length}/${c.nbMembres}',
+                key: const Key('progression'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+              Text(' membres ont payé', style: TextStyle(color: doux)),
+            ],
+          ),
+          if (beneficiaire != null) ...[
+            const SizedBox(height: 10),
             Row(
               children: [
-                AnneauTour(
-                  part: part,
-                  centre: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${c.payes.length}/${c.nbMembres}',
-                        key: const Key('progression'),
-                        style: texte.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text('membres', style: texte.bodySmall),
-                    ],
-                  ),
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Couleurs.accent,
+                  size: 20,
                 ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        francs(c.collecte),
-                        style: texte.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: context.primaire,
-                        ),
-                      ),
-                      Text('sur ${francs(c.attendu)}', style: texte.bodyLarge),
-                      const SizedBox(height: 10),
-                      if (beneficiaire != null)
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.emoji_events_rounded,
-                              color: context.attente,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Bénéficiaire : ${c.nomDe(beneficiaire)}',
-                                style: texte.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (c.enAttenteDuTour.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            'dont ${c.enAttenteDuTour.length} pas encore envoyée(s)',
-                            style: texte.bodySmall?.copyWith(
-                              color: context.attente,
-                            ),
-                          ),
-                        ),
-                    ],
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Bénéficiaire : ${c.nomDe(beneficiaire)}',
+                    style: texte.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                key: const Key('verifier'),
-                onPressed: () => c.rafraichirTour(),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(
-                  c.etatServeurLe == null
-                      ? 'Vérifier au serveur'
-                      : 'Serveur vérifié à ${_heure(c.etatServeurLe!)}',
+          ],
+          if (c.enAttenteDuTour.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'dont ${c.enAttenteDuTour.length} pas encore envoyée(s)',
+                style: texte.bodySmall?.copyWith(
+                  color: Couleurs.accent,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ],
-        ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const Key('verifier'),
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              onPressed: () => c.rafraichirTour(),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(
+                c.etatServeurLe == null
+                    ? 'Vérifier au serveur'
+                    : 'Serveur vérifié à ${_heure(c.etatServeurLe!)}',
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -276,7 +281,10 @@ class _LigneMembre extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: context.carte,
-        borderRadius: BorderRadius.circular(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: context.bordure),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: action,
@@ -292,12 +300,17 @@ class _LigneMembre extends StatelessWidget {
                     children: [
                       Text(
                         nom,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
-                      Text(sousTitre, style: TextStyle(color: context.attenue)),
+                      if (sousTitre.isNotEmpty)
+                        Text(
+                          sousTitre,
+                          style: TextStyle(color: context.attenue),
+                        ),
                     ],
                   ),
                 ),
@@ -336,19 +349,28 @@ class _Titre extends StatelessWidget {
     child: Row(
       children: [
         Text(
-          texte,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          texte.toUpperCase(),
+          style: TextStyle(
+            fontSize: 12,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w700,
+            color: context.attenue,
+          ),
         ),
         const SizedBox(width: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
           decoration: BoxDecoration(
             color: couleur.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(99),
           ),
           child: Text(
             '$nombre',
-            style: TextStyle(color: couleur, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: couleur,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
           ),
         ),
       ],
@@ -596,75 +618,63 @@ class _VueInscriptions extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Text(
-                    c.nomTontine,
-                    style: texte.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+          CarteVerte(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.nomTontine,
+                        style: texte.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                    textAlign: TextAlign.center,
+                  ],
+                ),
+                Text(
+                  'Inscriptions en cours · ${francs(c.montant)} par tour',
+                  style: texte.bodyMedium?.copyWith(color: CarteVerte.doux),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  complet
+                      ? 'Tontine complète'
+                      : '${c.placesRestantes} place(s) restante(s)',
+                  style: texte.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
                   ),
-                  Text(
-                    'Inscriptions en cours · ${francs(c.montant)} par tour',
-                    style: texte.bodyMedium?.copyWith(color: context.attenue),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      AnneauTour(
-                        part: c.nbMembres == 0
-                            ? 0
-                            : inscrits.length / c.nbMembres,
-                        centre: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${inscrits.length}/${c.nbMembres}',
-                              key: const Key('inscrits'),
-                              style: texte.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text('inscrits', style: texte.bodySmall),
-                          ],
-                        ),
+                ),
+                const SizedBox(height: 12),
+                BarreProgression(
+                  part: c.nbMembres == 0 ? 0 : inscrits.length / c.nbMembres,
+                  couleur: Couleurs.accent,
+                  fond: Colors.white.withValues(alpha: 0.18),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
+                      '${inscrits.length}/${c.nbMembres}',
+                      key: const Key('inscrits'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
                       ),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              complet
-                                  ? 'Tontine complète'
-                                  : '${c.placesRestantes} place(s) restante(s)',
-                              style: texte.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: complet
-                                    ? context.succes
-                                    : Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              complet
-                                  ? 'L\'organisatrice peut lancer la tontine.'
-                                  : 'Les cotisations commenceront quand l\'organisatrice lancera la tontine.',
-                              style: texte.bodyMedium?.copyWith(
-                                color: context.attenue,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    Text(' inscrits', style: TextStyle(color: CarteVerte.doux)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  complet ? 'L\'organisatrice peut lancer la tontine.' : 'Les cotisations commenceront quand l\'organisatrice lancera la tontine.',
+                  style: texte.bodyMedium?.copyWith(color: CarteVerte.doux),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),

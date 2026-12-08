@@ -158,7 +158,7 @@ class _PeintreFeuille extends CustomPainter {
         'Signez ici avec le doigt',
         Offset(size.width / 2 - 95, y - 60),
         16,
-        const Color(0xFFB0B5BD),
+        const Color(0xFFA9B4AE),
       );
     }
     _dessiner(canvas, traits, Couleurs.encre);

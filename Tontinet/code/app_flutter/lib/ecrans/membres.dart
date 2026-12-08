@@ -83,7 +83,10 @@ class _EcranMembresState extends State<EcranMembres> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Material(
                 color: context.carte,
-                borderRadius: BorderRadius.circular(16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: context.bordure),
+                ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: () => ouvrirFiche(context, c, membre: m),

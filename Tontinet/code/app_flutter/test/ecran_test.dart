@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.byKey(const Key('terminer')));
     await attendre(tester);
 
-    // Fatou passe dans « Ont payé », en attente d'envoi ; l'anneau avance
+    // Fatou passe dans « Ont payé », en attente d'envoi ; la progression avance
     expect(find.text('1/3'), findsOneWidget);
     expect(find.text('Payé · en attente d\'envoi'), findsOneWidget);
     expect(find.textContaining('1 en attente'), findsWidgets);

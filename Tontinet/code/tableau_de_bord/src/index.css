@@ -2,38 +2,40 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Mêmes couleurs que l'application mobile (lib/theme.dart). */
+/* Mêmes couleurs que l'application mobile (lib/theme.dart), maquette Figma « Tontinet ». */
 :root {
-  --fond: #f4f5f6;
+  --fond: #f5f7f4;
   --carte: #ffffff;
-  --bordure: #e5e7eb;
-  --encre: #1f2933;
-  --attenue: #6b7280;
-  --primaire: #4a6582;
-  --primaire-doux: #4a65821a;
-  --succes: #4e8a68;
-  --attente: #bf8a45;
-  --alerte: #be5f58;
-  --grille: #eceef1;
-  --nuit: #1c2733;
-  --nuit-2: #263444;
-  --or: #d9a441;
+  --bordure: #e2e7e3;
+  --encre: #13201a;
+  --attenue: #5e6b65;
+  --primaire: #0e7c5a;
+  --primaire-doux: #e3f4ec;
+  --succes: #1f9d55;
+  --attente: #c77a0a;
+  --alerte: #d1433b;
+  --info: #2f6fde;
+  --grille: #edf1ee;
+  --nuit: #0a5c43;
+  --nuit-2: #0c6b4e;
+  --or: #f29a2e;
 }
 .dark {
-  --fond: #15171a;
-  --carte: #1e2125;
-  --bordure: #2a2d32;
-  --encre: #f3f4f6;
-  --attenue: #9ca3af;
-  --primaire: #8ab0dc;
-  --primaire-doux: #8ab0dc24;
-  --succes: #6fcb95;
-  --attente: #e8b160;
-  --alerte: #ec8278;
-  --grille: #2a2d32;
-  --nuit: #101317;
-  --nuit-2: #1a1f25;
-  --or: #e8b160;
+  --fond: #0f1513;
+  --carte: #18201c;
+  --bordure: #26302b;
+  --encre: #eef3f0;
+  --attenue: #9aa8a1;
+  --primaire: #4cc79a;
+  --primaire-doux: #4cc79a29;
+  --succes: #5bd08a;
+  --attente: #f0a940;
+  --alerte: #f07a72;
+  --info: #7fa8f0;
+  --grille: #26302b;
+  --nuit: #0b3d2e;
+  --nuit-2: #0e4a38;
+  --or: #f29a2e;
 }
 
 @theme inline {
@@ -47,6 +49,7 @@
   --color-succes: var(--succes);
   --color-attente: var(--attente);
   --color-alerte: var(--alerte);
+  --color-info: var(--info);
   --color-nuit: var(--nuit);
   --color-nuit-2: var(--nuit-2);
   --color-or: var(--or);

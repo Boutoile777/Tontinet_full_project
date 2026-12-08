@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../collecte.dart';
 import '../reglement.dart';
 import '../theme.dart';
+import 'communs.dart';
 import 'signature.dart';
 
 class EcranInscription extends StatefulWidget {
@@ -95,16 +96,14 @@ class _EcranInscriptionState extends State<EcranInscription> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          _Remplissage(widget.c),
+          const SizedBox(height: 20),
           Text(
             'Qui est le nouveau membre ?',
-            style: Theme.of(context).textTheme.titleLarge
+            style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w800),
           ),
-          Text(
-            '« ${widget.c.nomTontine} » · ${widget.c.placesRestantes} place(s) restante(s)',
-            style: TextStyle(color: context.attenue),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _champ(
             prenom,
             'Prénom',
@@ -181,21 +180,10 @@ class _EcranInscriptionState extends State<EcranInscription> {
             cle: 'ins-profession',
             valider: obligatoire,
           ),
-          Row(
-            children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 16,
-                color: context.attenue,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Le téléphone et le NPI ne seront jamais affichés en entier.',
-                  style: TextStyle(color: context.attenue, fontSize: 13),
-                ),
-              ),
-            ],
+          const Encart(
+            icone: Icons.lock_outline_rounded,
+            texte:
+                'Le téléphone et le NPI ne seront jamais affichés en entier.',
           ),
           const SizedBox(height: 20),
           FilledButton(
@@ -459,6 +447,48 @@ class _EcranInscriptionState extends State<EcranInscription> {
       signaturePng: png,
     );
     if (mounted) Navigator.pop(context, true);
+  }
+}
+
+/// Remplissage de la tontine (maquette) : nom, inscrits sur places, barre.
+class _Remplissage extends StatelessWidget {
+  const _Remplissage(this.c);
+  final Collecte c;
+
+  @override
+  Widget build(BuildContext context) {
+    final inscrits = c.nbMembres - c.placesRestantes;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    c.nomTontine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  '$inscrits / ${c.nbMembres} inscrits',
+                  style: TextStyle(color: context.attenue, fontSize: 13),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            BarreProgression(
+              part: c.nbMembres == 0 ? 0 : inscrits / c.nbMembres,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -2,7 +2,7 @@
 // avec l'état de la grappe et du flux temps réel) et pages.
 import {
   AlertTriangle, ChevronRight, LayoutDashboard, Loader2, LockKeyhole, LogOut, Moon, Plus, RefreshCw, Server, ShieldCheck, Sun,
-  Users, Wallet, Wallet2,
+  Users, Wallet,
 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Annonces, useAnnoncer } from './annonces'
@@ -30,8 +30,8 @@ export default function App() {
 // ------------------------------------------------------------ connexion
 function Logo({ grand }: { grand?: boolean }) {
   return (
-    <span className={cx('grid place-items-center rounded-xl bg-gradient-to-br from-or to-[#b9822a] text-white shadow-md', grand ? 'size-14' : 'size-10')}>
-      <Wallet2 size={grand ? 28 : 20} strokeWidth={2.2} />
+    <span className={cx('grid place-items-center rounded-xl bg-primaire font-extrabold text-white shadow-md dark:text-[#06231a]', grand ? 'size-14 text-3xl' : 'size-10 text-xl')}>
+      T
     </span>
   )
 }
@@ -55,7 +55,7 @@ function Connexion({ entrer }: { entrer: () => void }) {
   }
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#2d4a6a] p-12 text-white lg:flex lg:flex-col">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#0e5a43] p-12 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-white/5" />
         <div className="pointer-events-none absolute -right-20 -bottom-40 size-[30rem] rounded-full bg-or/10" />
         <div className="relative flex items-center gap-3 text-lg font-semibold"><Logo /> TontiNet</div>
@@ -176,13 +176,13 @@ function Tableau({ quitter }: { quitter: () => void }) {
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <aside className="hidden w-[264px] shrink-0 flex-col bg-nuit p-4 text-white md:flex">
+      <aside className="hidden w-[264px] shrink-0 flex-col border-r border-bordure bg-carte p-4 text-encre md:flex">
         <div className="mb-7 flex items-center gap-3 px-2 pt-1">
           <Logo />
-          <div><p className="text-[15px] font-bold leading-tight">TontiNet</p><p className="text-xs text-white/55">Espace organisatrice</p></div>
+          <div><p className="text-[15px] font-bold leading-tight">TontiNet</p><p className="text-xs text-attenue">Espace organisatrice</p></div>
         </div>
         <button onClick={() => setCreer(true)}
-          className="mb-6 flex h-10 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold ring-1 ring-white/15 transition hover:bg-white/16">
+          className="mb-6 flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-primaire text-sm font-semibold text-white transition hover:brightness-110 dark:text-[#06231a]">
           <Plus size={16} /> Nouvelle tontine
         </button>
         <nav className="space-y-1">
@@ -191,17 +191,17 @@ function Tableau({ quitter }: { quitter: () => void }) {
           <Lien actif={route === '/collecteurs' || !!idCollecteur} href="/collecteurs" icone={<Users size={18} />}>Collecteurs</Lien>
           <Lien actif={route === '/a-traiter'} href="/a-traiter" icone={<AlertTriangle size={18} />} badge={n}>À traiter</Lien>
         </nav>
-        <p className="mt-7 mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40 uppercase">Mes tontines</p>
+        <p className="mt-7 mb-2 px-3 text-[11px] font-semibold tracking-wider text-attenue uppercase">Mes tontines</p>
         <nav className="defile min-h-0 flex-1 space-y-1 overflow-y-auto">
           {d.tontines.map((v) => (
             <Lien key={v.tontine.id} actif={idTontine === v.tontine.id} href={`/tontine/${v.tontine.id}`}
-              icone={<span className={cx('size-2 rounded-full', v.tontine.phase === 'LANCEE' ? 'bg-[#8ab0dc]' : v.tontine.phase === 'TERMINEE' ? 'bg-[#6fcb95]' : 'bg-white/40')} />}>
+              icone={<span className={cx('size-2 rounded-full', v.tontine.phase === 'LANCEE' ? 'bg-primaire' : v.tontine.phase === 'TERMINEE' ? 'bg-succes' : 'bg-attenue/50')} />}>
               {v.tontine.nom}
             </Lien>
           ))}
         </nav>
         <Grappe d={d} />
-        <button onClick={quitter} className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/60 transition hover:bg-white/8 hover:text-white">
+        <button onClick={quitter} className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-attenue transition hover:bg-fond hover:text-encre">
           <LogOut size={18} /> Se déconnecter
         </button>
       </aside>
@@ -246,11 +246,10 @@ function Tableau({ quitter }: { quitter: () => void }) {
 function Lien({ href, actif, icone, badge, children }: { href: string; actif: boolean; icone: ReactNode; badge?: number; children: ReactNode }) {
   return (
     <a href={`#${href}`} className={cx('relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition',
-      actif ? 'bg-white/12 text-white' : 'text-white/65 hover:bg-white/6 hover:text-white')}>
-      {actif && <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-or" />}
+      actif ? 'bg-primaire-doux font-semibold text-primaire' : 'text-encre/80 hover:bg-fond hover:text-encre')}>
       <span className="grid size-5 place-items-center">{icone}</span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {!!badge && <span className="rounded-full bg-or px-2 py-0.5 text-xs font-bold text-nuit">{badge}</span>}
+      {!!badge && <span className="rounded-full bg-alerte px-2 py-0.5 text-xs font-bold text-white">{badge}</span>}
     </a>
   )
 }
@@ -270,8 +269,8 @@ function Flux({ etat }: { etat: EtatFlux }) {
 function Grappe({ d }: { d: Donnees }) {
   const enLigne = REPLIQUES.filter((r) => d.grappe[r]).length
   return (
-    <div className="mt-4 rounded-xl bg-white/6 p-3 ring-1 ring-white/10">
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/60">
+    <div className="mt-4 rounded-xl bg-fond p-3 ring-1 ring-bordure">
+      <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-attenue">
         <Server size={14} /> Grappe · {enLigne}/3 en ligne
       </p>
       <div className="space-y-1.5">
@@ -279,10 +278,10 @@ function Grappe({ d }: { d: Donnees }) {
           const e = d.grappe[r]
           return (
             <div key={r} className="flex items-center gap-2 text-sm">
-              <span className={cx('size-2 rounded-full', !e ? 'bg-[#ec8278]' : e.role === 'LEADER' ? 'bg-[#6fcb95]' : 'bg-[#8ab0dc]')} />
+              <span className={cx('size-2 rounded-full', !e ? 'bg-alerte' : e.role === 'LEADER' ? 'bg-succes' : 'bg-info')} />
               <span className="font-mono text-xs font-semibold">{r}</span>
-              <span className="flex-1 text-xs text-white/55">{!e ? 'injoignable' : e.role === 'LEADER' ? 'leader' : e.role === 'CANDIDAT' ? 'candidat' : 'suiveur'}</span>
-              {e && <span className="text-xs text-white/45 tabular-nums">terme {e.terme}</span>}
+              <span className="flex-1 text-xs text-attenue">{!e ? 'injoignable' : e.role === 'LEADER' ? 'leader' : e.role === 'CANDIDAT' ? 'candidat' : 'suiveur'}</span>
+              {e && <span className="text-xs text-attenue/80 tabular-nums">terme {e.terme}</span>}
             </div>
           )
         })}

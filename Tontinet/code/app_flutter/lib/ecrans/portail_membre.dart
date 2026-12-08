@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../membre.dart';
 import '../theme.dart';
+import 'communs.dart';
 import 'connexion.dart';
 
 // ------------------------------------------------------------ choix de l'espace
@@ -18,13 +19,11 @@ class EcranChoixEspace extends StatelessWidget {
     final texte = Theme.of(context).textTheme;
     return PageFormulaire(
       enfants: [
-        const Center(child: _Embleme()),
-        const SizedBox(height: 18),
-        const Center(child: Marque(taille: 44)),
+        const Align(alignment: Alignment.centerLeft, child: Logo()),
         const SizedBox(height: 36),
         Text(
           'Bienvenue',
-          style: texte.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: texte.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         Text(
@@ -34,7 +33,7 @@ class EcranChoixEspace extends StatelessWidget {
         const SizedBox(height: 20),
         _CarteEspace(
           cle: 'espace-membre',
-          icone: Icons.person_rounded,
+          icone: Icons.account_balance_wallet_outlined,
           titre: 'Je suis membre',
           detail: 'Suivre mes cotisations, savoir qui reçoit la cagnotte.',
           surToucher: () => surChoix('membre'),
@@ -42,47 +41,12 @@ class EcranChoixEspace extends StatelessWidget {
         const SizedBox(height: 12),
         _CarteEspace(
           cle: 'espace-collecteur',
-          icone: Icons.badge_rounded,
+          icone: Icons.map_outlined,
           titre: 'Je suis collecteur',
           detail: 'Inscrire les participants, encaisser les cotisations.',
           surToucher: () => surChoix('collecteur'),
         ),
       ],
-    );
-  }
-}
-
-/// Emblème de l'accueil : une tirelire, la cagnotte commune de la tontine.
-class _Embleme extends StatelessWidget {
-  const _Embleme();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.primaire;
-    return Container(
-      width: 88,
-      height: 88,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [p, Color.lerp(p, Colors.black, 0.35)!],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: p.withValues(alpha: 0.30),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: const Icon(
-        Icons.savings_rounded,
-        size: 48,
-        color: Colors.white,
-        semanticLabel: 'TontiNet',
-      ),
     );
   }
 }
@@ -103,17 +67,36 @@ class _CarteEspace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    child: ListTile(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
       key: Key(cle),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      leading: CircleAvatar(
-        backgroundColor: context.primaire.withValues(alpha: 0.12),
-        child: Icon(icone, color: context.primaire),
-      ),
-      title: Text(titre, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text(detail),
-      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: surToucher,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Pastille(icone, context.primaire, taille: 48),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titre,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(detail, style: TextStyle(color: context.attenue)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.attenue),
+          ],
+        ),
+      ),
     ),
   );
 }
@@ -190,14 +173,18 @@ class _EcranConnexionMembreState extends State<EcranConnexionMembre> {
     final texte = Theme.of(context).textTheme;
     return PageFormulaire(
       enfants: [
-        const Center(child: Marque(taille: 44)),
-        const SizedBox(height: 6),
+        const Align(alignment: Alignment.centerLeft, child: Logo()),
+        const SizedBox(height: 36),
+        Text(
+          premiere ? 'Première connexion' : 'Connexion',
+          style: texte.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
         Text(
           'Espace membre',
-          textAlign: TextAlign.center,
           style: TextStyle(color: context.attenue),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         SegmentedButton<bool>(
           key: const Key('mode-membre'),
           segments: const [

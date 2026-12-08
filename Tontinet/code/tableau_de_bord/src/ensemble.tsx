@@ -33,7 +33,7 @@ export function VueEnsemble({ d, fil, recharger }: { d: Donnees; fil: Evenement[
   return (
     <div className="flex flex-1 flex-col gap-6 xl:h-full">
       {/* ---- bandeau d'accueil */}
-      <section className="relative shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#2d4a6a] p-5 text-white shadow-lg md:px-6">
+      <section className="relative shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-nuit via-nuit-2 to-primaire dark:to-[#0e5a43] p-5 text-white shadow-lg md:px-6">
         <div className="pointer-events-none absolute -top-20 -right-10 size-72 rounded-full bg-white/6" />
         <div className="pointer-events-none absolute -bottom-28 right-52 size-64 rounded-full bg-or/10" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -229,7 +229,7 @@ export function PageTontines({ d, recharger }: { d: Donnees; recharger: Recharge
       <div className="flex flex-wrap items-center gap-2">
         {([['toutes', `Toutes (${d.tontines.length})`], ['LANCEE', `En cours (${compte('LANCEE')})`], ['CREEE', `Inscriptions (${compte('CREEE')})`], ['TERMINEE', `Terminées (${compte('TERMINEE')})`]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setFiltre(k)}
-            className={cx('h-9 rounded-full px-4 text-sm font-medium transition', filtre === k ? 'bg-nuit text-white dark:bg-primaire dark:text-[#0e1a28]' : 'bg-carte text-attenue ring-1 ring-bordure hover:text-encre')}>
+            className={cx('h-9 rounded-full px-4 text-sm font-medium transition', filtre === k ? 'bg-nuit text-white dark:bg-primaire dark:text-[#06231a]' : 'bg-carte text-attenue ring-1 ring-bordure hover:text-encre')}>
             {l}
           </button>
         ))}

@@ -148,8 +148,11 @@ class _AccueilMembreState extends State<AccueilMembre> {
 
 // ------------------------------------------------------------ éléments communs
 class _EnTete extends StatelessWidget {
-  const _EnTete(this.titre, {this.sousTitre, this.action});
+  const _EnTete(this.titre, {this.surtitre, this.sousTitre, this.action});
   final String titre;
+
+  /// Petite ligne au-dessus du titre (« Bonjour, Awa »).
+  final String? surtitre;
   final String? sousTitre;
   final Widget? action;
 
@@ -162,6 +165,14 @@ class _EnTete extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (surtitre != null)
+                Text(
+                  surtitre!,
+                  style: TextStyle(
+                    color: context.attenue,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               Text(
                 titre,
                 style: Theme.of(context).textTheme.headlineSmall
@@ -202,25 +213,6 @@ class _Section extends StatelessWidget {
         ?action,
       ],
     ),
-  );
-}
-
-/// Pastille ronde colorée avec une icône.
-class _Pastille extends StatelessWidget {
-  const _Pastille(this.icone, this.couleur, {this.taille = 44});
-  final IconData icone;
-  final Color couleur;
-  final double taille;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: taille,
-    height: taille,
-    decoration: BoxDecoration(
-      color: couleur.withValues(alpha: 0.14),
-      shape: BoxShape.circle,
-    ),
-    child: Icon(icone, color: couleur, size: taille * 0.5),
   );
 }
 
@@ -310,7 +302,7 @@ class _Vide extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
     child: Column(
       children: [
-        _Pastille(icone, context.primaire, taille: 72),
+        Pastille(icone, context.primaire, taille: 72),
         const SizedBox(height: 16),
         Text(
           titre,
@@ -347,9 +339,29 @@ class _Accueil extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _EnTete(
-            'Bonjour${prenom == null || prenom.isEmpty ? '' : ', $prenom'}',
-            sousTitre: t == null ? 'Votre espace membre' : '${t['nom']}',
-            action: _EtatNotifications(m),
+            t == null ? 'Votre espace membre' : '${t['nom']}',
+            surtitre:
+                'Bonjour${prenom == null || prenom.isEmpty ? '' : ', $prenom'}',
+            action: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _EtatNotifications(m),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: voirNotifications,
+                  style: IconButton.styleFrom(
+                    backgroundColor: context.carte,
+                    side: BorderSide(color: context.bordure),
+                  ),
+                  // simple point : le nombre est sur l'onglet Notifications
+                  icon: Badge(
+                    isLabelVisible: m.nonLues > 0,
+                    child: const Icon(Icons.notifications_none_rounded),
+                  ),
+                ),
+              ],
+            ),
           ),
           _ChoixTontine(m),
           if (m.erreur != null)
@@ -425,29 +437,21 @@ class _CarteHeros extends StatelessWidget {
     final solde = (t['solde_tour_courant'] as int?) ?? 0;
     final lancee = t['phase'] != 'CREEE';
     final verses = _tours(t).where((x) => x['etat'] == 'VERSE').length;
-    const blanc = Colors.white;
-    final doux = Colors.white.withValues(alpha: 0.78);
-    return Container(
+    final doux = CarteVerte.doux;
+    final (phase, couleurPhase) = switch (t['phase']) {
+      'CREEE' => ('Inscriptions', Couleurs.attenteDoux),
+      'TERMINEE' => ('Terminée', Couleurs.infoDoux),
+      _ => ('En cours', Couleurs.succesDoux),
+    };
+    return CarteVerte(
       key: Key('tontine-membre-${t['id']}'),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(context.primaire, Colors.black, 0.05)!,
-            Color.lerp(context.primaire, Colors.black, 0.35)!,
-          ],
-        ),
-      ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   lancee
                       ? (courant == null
                             ? 'Tontine terminée'
@@ -455,72 +459,62 @@ class _CarteHeros extends StatelessWidget {
                       : 'Pas encore lancée',
                   style: TextStyle(color: doux, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 6),
+              ),
+              Etiquette(
+                phase,
+                couleur: Couleurs.primaireFonce,
+                fond: couleurPhase,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            lancee ? francs(solde) : '${francs(montant)} / tour',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            lancee
+                ? 'collectés sur ${francs(montant * n)}'
+                : '$n membres · cagnotte de ${francs(montant * n)}',
+            style: TextStyle(color: doux),
+          ),
+          if (lancee && courant != null) ...[
+            const SizedBox(height: 14),
+            BarreProgression(
+              part: payes / n,
+              couleur: Couleurs.accent,
+              fond: Colors.white.withValues(alpha: 0.18),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
                 Text(
-                  lancee ? francs(solde) : '${francs(montant)} / tour',
+                  '$payes/$n',
                   style: const TextStyle(
-                    color: blanc,
-                    fontSize: 30,
+                    color: Colors.white,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text(
-                  lancee
-                      ? 'collectés sur ${francs(montant * n)}'
-                      : '$n membres · cagnotte de ${francs(montant * n)}',
-                  style: TextStyle(color: doux),
-                ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _PuceHeros(
-                      Icons.payments_outlined,
-                      '${francs(montant)} / tour',
-                    ),
-                    _PuceHeros(
-                      Icons.check_circle_outline_rounded,
-                      '$verses/$n versés',
-                    ),
-                  ],
-                ),
+                Text(' membres ont payé', style: TextStyle(color: doux)),
               ],
             ),
-          ),
-          if (lancee && courant != null) ...[
-            const SizedBox(width: 12),
-            Theme(
-              data: Theme.of(context).copyWith(
-                colorScheme: Theme.of(context).colorScheme.copyWith(
-                  outlineVariant: Colors.white.withValues(alpha: 0.22),
-                ),
-              ),
-              child: Builder(
-                builder: (context) => AnneauTour(
-                  part: payes / n,
-                  taille: 104,
-                  centre: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$payes/$n',
-                        style: const TextStyle(
-                          color: blanc,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        'ont payé',
-                        style: TextStyle(color: doux, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
           ],
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _PuceHeros(Icons.payments_outlined, '${francs(montant)} / tour'),
+              _PuceHeros(
+                Icons.check_circle_outline_rounded,
+                '$verses/$n versés',
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -578,7 +572,7 @@ class _MaCotisation extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            _Pastille(
+            Pastille(
               paye ? Icons.verified_rounded : Icons.hourglass_top_rounded,
               couleur,
             ),
@@ -640,7 +634,7 @@ class _MonTour extends StatelessWidget {
         ),
         child: Row(
           children: [
-            _Pastille(Icons.emoji_events_rounded, context.attente, taille: 52),
+            Pastille(Icons.emoji_events_rounded, context.attente, taille: 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -669,7 +663,7 @@ class _MonTour extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            _Pastille(
+            Pastille(
               passe ? Icons.task_alt_rounded : Icons.flag_rounded,
               passe ? context.succes : context.primaire,
             ),
@@ -742,32 +736,32 @@ class _MesTours extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'J\'ai cotisé',
-                          style: TextStyle(color: context.attenue),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _Chiffre(
+                                'J\'ai cotisé',
+                                francs(payes * montant),
+                              ),
+                            ),
+                            Expanded(
+                              child: _Chiffre(
+                                'Tours payés',
+                                '$payes / ${tours.length}',
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '${francs(payes * montant)} sur ${francs(tours.length * montant)}',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: tours.isEmpty ? 0 : payes / tours.length,
-                            minHeight: 8,
-                            color: context.succes,
-                            backgroundColor: context.bordure,
-                          ),
+                        const SizedBox(height: 12),
+                        BarreProgression(
+                          part: tours.isEmpty ? 0 : payes / tours.length,
+                          couleur: context.succes,
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '$payes tour${payes > 1 ? 's' : ''} payé${payes > 1 ? 's' : ''} sur ${tours.length}',
+                          'Sur ${francs(tours.length * montant)} pour toute la tontine',
                           style: TextStyle(
                             color: context.attenue,
                             fontSize: 13,
@@ -809,7 +803,7 @@ class _MesTours extends StatelessWidget {
                       children: [
                         for (final c in cotisations.reversed)
                           ListTile(
-                            leading: _Pastille(
+                            leading: Pastille(
                               Icons.receipt_long_rounded,
                               context.succes,
                               taille: 40,
@@ -841,6 +835,26 @@ class _MesTours extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Un chiffre clé avec son libellé au-dessus.
+class _Chiffre extends StatelessWidget {
+  const _Chiffre(this.libelle, this.valeur);
+  final String libelle;
+  final String valeur;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(libelle, style: TextStyle(color: context.attenue, fontSize: 12)),
+      const SizedBox(height: 2),
+      Text(
+        valeur,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+      ),
+    ],
+  );
 }
 
 /// Une étape de la frise : pastille, trait vers la suivante, bénéficiaire, état.
@@ -1152,7 +1166,7 @@ class _CarteNotification extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Pastille(iconeGenre(d.genre), couleur),
+            Pastille(iconeGenre(d.genre), couleur),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1215,7 +1229,7 @@ class _Profil extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
       children: [
-        Center(child: Avatar(nom, rayon: 44)),
+        Center(child: Avatar(nom, rayon: 44, plein: true)),
         const SizedBox(height: 12),
         Text(
           nom,
@@ -1275,7 +1289,7 @@ class _Profil extends StatelessWidget {
         const _Section('Notifications'),
         Card(
           child: ListTile(
-            leading: _Pastille(
+            leading: Pastille(
               m.notificationsActives
                   ? Icons.notifications_active_rounded
                   : Icons.notifications_off_rounded,
@@ -1304,7 +1318,7 @@ class _Profil extends StatelessWidget {
         Card(
           child: ListTile(
             key: const Key('membre-changer-mot-de-passe'),
-            leading: _Pastille(
+            leading: Pastille(
               Icons.lock_outline_rounded,
               context.primaire,
               taille: 40,
@@ -1371,7 +1385,7 @@ class _LigneProfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(icone, color: context.primaire),
+    leading: Pastille(icone, context.primaire, taille: 36),
     title: Text(titre, style: TextStyle(color: context.attenue, fontSize: 13)),
     subtitle: Text(
       valeur,
